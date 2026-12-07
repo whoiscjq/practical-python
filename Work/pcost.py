@@ -1,32 +1,33 @@
 # pcost.py
 
 import csv
+import stock
+import fileparse
 def portfolio_cost(filename):
     '''
     Computes the total cost (shares*price) of a portfolio file
     '''
-    total_cost = 0.0
 
     with open(filename) as f:
-        rows = csv.reader(f)
-        headers = next(rows)
-        for rowno, row in enumerate(rows, start=1):
-            record = dict(zip(headers, row))
-            try:
-                nshares = int(record['shares'])
-                price = float(record['price'])
-                total_cost += nshares * price
-            # This catches errors in int() and float() conversions above
-            except ValueError:
-                print(f'Row {rowno}: Bad row: {row}')
+        portdicts = fileparse.parse_csv(f,select=['name','shares','price'], types=[str,int,float])
+        stocks = [stock.Stock(d['name'], d['shares'], d['price']) for d in portdicts]
 
-    return total_cost
+    return sum([s.cost() for s in stocks])
 
-import sys
-if len(sys.argv) == 2:
-    filename = sys.argv[1]
-else:
-    filename = input('Enter a filename:')
 
-cost = portfolio_cost(filename)
-print('Total cost:', cost)
+def main(args):
+    cost = portfolio_cost(args[1])
+    print('Total cost:', cost)
+
+if __name__ == '__main__':
+    import sys
+    args=sys.argv
+    main(args)
+# 
+# if len(sys.argv) == 2:
+#     filename = sys.argv[1]
+# else:
+#     filename = input('Enter a filename:')
+
+# cost = portfolio_cost(filename)
+# print('Total cost:', cost)
