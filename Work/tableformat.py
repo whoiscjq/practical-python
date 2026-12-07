@@ -58,6 +58,9 @@ class HTMLTableFormatter(TableFormatter):
             print(f'<td>{h}</td>', end='')
         print("</tr>")    
 
+class FormatError(Exception):
+    pass
+
 def create_formatter(fmt):
     if fmt == 'txt':
         formatter = TextTableFormatter()
@@ -66,5 +69,15 @@ def create_formatter(fmt):
     elif fmt == 'html':
         formatter = HTMLTableFormatter()
     else:
-        raise RuntimeError(f'Unknown format {fmt}')
+        raise FormatError('Unknown table format %s' % fmt)
     return formatter                          
+
+def print_table(portfolio, select=None, formatter=None):
+    if select is not None:
+        headers = select
+    else:
+        headers = ['Name','Shares','Price','Change']
+    formatter.headings(headers)
+    for stock in portfolio:
+        row_data= [str(getattr(stock, colname)) for colname in headers]
+        formatter.row(row_data)
